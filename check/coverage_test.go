@@ -28,6 +28,8 @@ func TestMain(m *testing.M) {
 				fmt.Fprintln(os.Stderr, err)
 				os.Exit(2)
 			}
+			fmt.Fprint(os.Stderr, "./definitions.go:3:1: generated diagnostic\n./use.go:2:1: real diagnostic\n")
+			os.Exit(1)
 		}
 		fmt.Print(os.Getenv("GRC_OUTPUT"))
 		fmt.Fprint(os.Stderr, os.Getenv("GRC_STDERR"))
@@ -243,6 +245,15 @@ func TestRunVetsPackageWithGeneratedSource(t *testing.T) {
 	if err != nil || result.DidError || result.Files != 1 {
 		t.Fatalf("expected vet to keep generated definitions available without scoring them: %+v, %v", result, err)
 	}
+	for _, check := range result.Checks {
+		if check.Name == "go_vet" {
+			if len(check.FileSummaries) != 1 || check.FileSummaries[0].Filename != "use.go" {
+				t.Fatalf("vet reported the wrong files: %+v", check.FileSummaries)
+			}
+			return
+		}
+	}
+	t.Fatal("vet check is missing")
 }
 
 func TestRunRestoresGeneratedFiles(t *testing.T) {
