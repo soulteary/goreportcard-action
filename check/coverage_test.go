@@ -151,11 +151,8 @@ func TestOutputNormalizationAndFiltering(t *testing.T) {
 		t.Fatal(got)
 	}
 }
-func TestNativeProcessOutcomes(t *testing.T) {
+func TestNativeProcessExitStatuses(t *testing.T) {
 	exe := helperTools(t)
-	root := t.TempDir()
-	file := filepath.Join(root, "a.go")
-	putFile(t, file, "package a\n")
 	for _, exit := range []string{"0", "1", "2"} {
 		t.Setenv("GRC_EXIT", exit)
 		cmd := exec.Command(exe)
@@ -167,6 +164,11 @@ func TestNativeProcessOutcomes(t *testing.T) {
 			t.Fatalf("exit %s: %v", exit, err)
 		}
 	}
+}
+
+func TestRunToolNativeOutput(t *testing.T) {
+	exe := helperTools(t)
+	root := t.TempDir()
 	t.Setenv("GRC_EXIT", "0")
 	t.Setenv("GRC_OUTPUT", "a.go:1:1: warning\n")
 	failed, err := runTool(root, "vet", []string{exe}, nil)
@@ -184,6 +186,14 @@ func TestNativeProcessOutcomes(t *testing.T) {
 	if _, err = runTool(root, "gocyclo", []string{exe}, nil); err == nil {
 		t.Fatal("malformed output accepted")
 	}
+}
+
+func TestNativeToolScoring(t *testing.T) {
+	exe := helperTools(t)
+	root := t.TempDir()
+	file := filepath.Join(root, "a.go")
+	putFile(t, file, "package a\n")
+	var err error
 	t.Setenv("GRC_OUTPUT", "")
 	if score, _, err := GoTool(root, []string{file}, []string{exe}); err != nil || score != 1 {
 		t.Fatalf("%v %v", score, err)
