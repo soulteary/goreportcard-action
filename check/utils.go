@@ -377,8 +377,12 @@ outer:
 			}
 		}
 
+		// Apply directory exclusions below the requested root. An explicit
+		// target can itself be inside a directory named testdata or vendor.
+		rootPrefix := strings.TrimSuffix(filepath.ToSlash(filepath.Clean(dir)), "/") + "/"
+		relativePath := strings.TrimPrefix(filepath.ToSlash(filepath.Clean(sourcePath)), rootPrefix)
 		for _, skip := range skipDirs {
-			if strings.Contains("/"+sourcePath, fmt.Sprintf("/%s/", skip)) {
+			if strings.Contains("/"+relativePath, fmt.Sprintf("/%s/", skip)) {
 				continue outer
 			}
 		}
