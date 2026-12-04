@@ -1,11 +1,11 @@
 # Go Report Card
 
-**Grade: A+** (99.3%)
+**Grade: A+** (100.0%)
 
 | Metric | Value |
 | ------ | ----- |
 | Files | 18 |
-| Issues | 1 |
+| Issues | 0 |
 
 ## Checks
 
@@ -13,17 +13,12 @@
 | ----- | ----- |
 | gofmt | 100% |
 | go_vet | 100% |
-| gocyclo | 94% |
+| gocyclo | 100% |
 | ineffassign | 100% |
 | license | 100% |
 | misspell | 100% |
 
-## Issues
-
-### gocyclo
-
-- `check/coverage_test.go`
-  - Line 154: cyclomatic complexity 20 for function TestNativeProcessOutcomes
+No issues found. Nice work!
 
 ---
 

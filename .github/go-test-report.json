@@ -1,24 +1,24 @@
 {
   "schema_version": "1.0",
   "tests": {
-    "total": 32,
-    "passed": 32,
+    "total": 35,
+    "passed": 35,
     "failed": 0,
     "skipped": 0
   },
   "coverage": {
-    "covered_statements": 468,
-    "total_statements": 473,
-    "percentage": 98.94,
+    "covered_statements": 477,
+    "total_statements": 482,
+    "percentage": 98.96,
     "threshold": 95
   },
   "packages": [
     {
       "name": "check",
       "status": "pass",
-      "tests": 25,
+      "tests": 28,
       "failed": 0,
-      "coverage": 99.05
+      "coverage": 99.07
     },
     {
       "name": "cmd/goreportcard-cli",
