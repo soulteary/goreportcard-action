@@ -47,6 +47,10 @@ func Run(dir string, cli bool) (ChecksResult, error) {
 		return ChecksResult{}, fmt.Errorf("no .go files found")
 	}
 
+	// Package-aware vet must see the same generated definitions as the Go
+	// compiler. Hide generated files only while running the file-based checks.
+	vet := runCheck(GoVet{Dir: dir, Filenames: filenames})
+
 	err = RenameFiles(skipped)
 	if err != nil {
 		log.Println("Could not rename files:", err)
@@ -60,31 +64,17 @@ func Run(dir string, cli bool) (ChecksResult, error) {
 
 	checks := []Check{
 		GoFmt{Dir: dir, Filenames: filenames},
-		GoVet{Dir: dir, Filenames: filenames},
 		GoCyclo{Dir: dir, Filenames: filenames},
 		License{Dir: dir, Filenames: []string{}},
 		Misspell{Dir: dir, Filenames: filenames},
 		IneffAssign{Dir: dir, Filenames: filenames},
 	}
 
-	ch := make(chan Score)
+	ch := make(chan Score, len(checks)+1)
+	ch <- vet
 	for _, c := range checks {
 		go func(c Check) {
-			p, summaries, err := c.Percentage()
-			errMsg := ""
-			if err != nil {
-				log.Printf("ERROR: (%s) %v", c.Name(), err)
-				errMsg = err.Error()
-			}
-			s := Score{
-				Name:          c.Name(),
-				Description:   c.Description(),
-				FileSummaries: summaries,
-				Weight:        c.Weight(),
-				Percentage:    p,
-				Error:         errMsg,
-			}
-			ch <- s
+			ch <- runCheck(c)
 		}(c)
 	}
 
@@ -94,7 +84,7 @@ func Run(dir string, cli bool) (ChecksResult, error) {
 
 	var total, totalWeight float64
 	var issues = make(map[string]bool)
-	for i := 0; i < len(checks); i++ {
+	for i := 0; i < len(checks)+1; i++ {
 		s := <-ch
 		resp.Checks = append(resp.Checks, s)
 		total += s.Percentage * s.Weight
@@ -114,6 +104,23 @@ func Run(dir string, cli bool) (ChecksResult, error) {
 	resp.Grade = GradeFromPercentage(total * 100)
 
 	return resp, nil
+}
+
+func runCheck(c Check) Score {
+	p, summaries, err := c.Percentage()
+	errMsg := ""
+	if err != nil {
+		log.Printf("ERROR: (%s) %v", c.Name(), err)
+		errMsg = err.Error()
+	}
+	return Score{
+		Name:          c.Name(),
+		Description:   c.Description(),
+		FileSummaries: summaries,
+		Weight:        c.Weight(),
+		Percentage:    p,
+		Error:         errMsg,
+	}
 }
 
 // ByWeight implements sorting for checks by weight descending
