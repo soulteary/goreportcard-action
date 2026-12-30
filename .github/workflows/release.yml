@@ -72,11 +72,8 @@ jobs:
       - name: Install cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
-          # Make the cosign version explicit. This is the installer's own
-          # current default, so it does not change which binary we run today —
-          # it stops a future installer bump from moving cosign underneath us
-          # without the diff saying so.
-          cosign-release: v3.0.6
+          # Pin the signing tool independently of installer updates.
+          cosign-release: v3.1.7
 
       - name: Resolve version
         id: version

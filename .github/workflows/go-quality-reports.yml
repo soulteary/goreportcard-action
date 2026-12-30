@@ -143,9 +143,7 @@ jobs:
       - name: Install report-card tools
         shell: bash
         run: |
-          go install github.com/client9/misspell/cmd/misspell@latest
-          go install github.com/fzipp/gocyclo/cmd/gocyclo@latest
-          go install github.com/gordonklaus/ineffassign@latest
+          go install tool
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
       - name: Remove stale generated report evidence
