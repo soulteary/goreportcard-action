@@ -40,8 +40,8 @@ goreportcard-cli
 ```
 
 > The CLI drives external linters (`gocyclo`, `ineffassign`, `misspell`, …). To
-> install those alongside the CLI in one step, clone the repo and run
-> `make install` (see [Command line interface](#command-line-interface) below).
+> install the pinned linters, clone the repo and run `make install`
+> (see [Command line interface](#command-line-interface) below).
 
 The sections below cover each entry point in detail.
 
@@ -71,7 +71,7 @@ jobs:
   report-card:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: grc
         uses: soulteary/goreportcard-action@v1
         with:
@@ -188,10 +188,10 @@ goreportcard-cli -svg .github/goreportcard.svg -report .github/goreportcard-repo
 
 ## Releasing (maintainers)
 
-Pushing a tag that starts with `v` triggers the
+Pushing a three-part version tag such as `v1.2.3` triggers the
 [`Release`](.github/workflows/release.yml) workflow, which cross-compiles the
-CLI and the linter tools for Linux, macOS and Windows (amd64/arm64) and uploads
-per-platform archives plus a `checksums.txt` to a GitHub Release:
+CLI and the linter tools for Linux and macOS (amd64/arm64) and Windows (amd64).
+It uploads archives and `checksums.txt` to a GitHub Release.
 
 ```sh
 git tag v1.2.3
